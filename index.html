@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gensyn AI Protocol Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Roboto Mono', monospace;
+        }
+
+        #background-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: #000428;
+            background: -webkit-linear-gradient(to right, #004e92, #000428);
+            background: linear-gradient(to right, #004e92, #000428);
+            overflow: hidden;
+        }
+        
+        .line {
+            position: absolute;
+            background: rgba(0, 255, 255, 0.2);
+            width: 2px;
+            height: 100%;
+            animation: move 10s linear infinite;
+        }
+
+        @keyframes move {
+            0% { transform: translateY(-100%); }
+            100% { transform: translateY(100%); }
+        }
+
+        #quiz-container {
+            background: rgba(10, 25, 47, 0.8);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-radius: 1rem;
+            border: 1px solid rgba(0, 255, 255, 0.2);
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.1);
+        }
+
+        .quiz-option {
+            transition: all 0.2s ease-in-out;
+            background-color: rgba(12, 45, 87, 0.5);
+            border-color: rgba(0, 255, 255, 0.2);
+        }
+
+        .quiz-option:hover {
+            transform: translateY(-2px);
+            background-color: rgba(12, 45, 87, 0.8);
+            border-color: #00ffff;
+        }
+
+        .correct-answer {
+            background-color: rgba(22, 163, 74, 0.5) !important;
+            border-color: #16a34a !important;
+            color: #ffffff !important;
+        }
+
+        .incorrect-answer {
+            background-color: rgba(220, 38, 38, 0.5) !important;
+            border-color: #dc2626 !important;
+            color: #ffffff !important;
+        }
+    </style>
+</head>
+<body class="text-gray-200 flex items-center justify-center min-h-screen p-4">
+    <div id="background-animation"></div>
+
+    <div id="quiz-container" class="w-full max-w-3xl p-6 md:p-8 z-10">
+        <!-- Quiz Header -->
+        <div class="mb-8 text-center">
+            <h1 class="text-3xl font-bold text-cyan-300 tracking-wider">Gensyn AI Protocol Quiz</h1>
+            <p class="text-gray-400 mt-2">Verifying the new generation of intelligence.</p>
+        </div>
+
+        <!-- Question Display -->
+        <div id="question-section">
+            <p class="text-sm font-medium text-gray-500 mb-2">Question <span id="question-number"></span> / <span id="total-questions"></span></p>
+            <h2 id="question-text" class="text-2xl font-semibold leading-tight text-white mb-6"></h2>
+            <div id="options-container" class="flex flex-col gap-4 mt-6">
+                <!-- Options will be dynamically inserted here -->
+            </div>
+            <div id="rationale-container" class="mt-6 p-4 bg-black/30 rounded-md hidden border border-gray-700">
+                <p id="rationale-text" class="text-gray-300"></p>
+            </div>
+        </div>
+
+        <!-- Results Display -->
+        <div id="results-section" class="hidden text-center">
+            <h2 class="text-3xl font-bold text-cyan-300">Analysis Complete</h2>
+            <p class="text-xl mt-4 text-gray-300">Your score:</p>
+            <p id="score" class="text-7xl font-extrabold my-4 text-white"></p>
+            <p id="score-text" class="text-lg text-gray-400 mb-8"></p>
+            <button id="restart-btn" class="w-full bg-cyan-500 hover:bg-cyan-600 text-black font-bold py-3 px-8 rounded-lg transition-all duration-300">
+                Re-initialize Protocol
+            </button>
+        </div>
+
+        <!-- Navigation -->
+        <div id="navigation-section" class="mt-8 flex justify-end items-center">
+            <button id="next-btn" class="bg-gray-700 hover:bg-cyan-400 hover:text-black text-white font-bold py-2 px-8 rounded-lg transition-all duration-300 disabled:opacity-40 disabled:cursor-not-allowed">
+                Next >
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const quizData = {
+            "questions": [{
+                "question": "What is the primary problem Gensyn AI is designed to solve in the machine learning industry?",
+                "options": [{
+                    "text": "The difficulty of creating new types of AI models.",
+                    "isCorrect": false,
+                    "rationale": "Gensyn focuses on the infrastructure for training models, not the design of the models themselves."
+                }, {
+                    "text": "The high cost and centralized control of AI training computation.",
+                    "isCorrect": true,
+                    "rationale": "Gensyn's core mission is to create a decentralized marketplace, breaking the reliance on a few large cloud providers and making AI training more accessible and affordable."
+                }, {
+                    "text": "The lack of datasets available for training AI.",
+                    "isCorrect": false,
+                    "rationale": "Gensyn provides the compute layer; users (requesters) are responsible for bringing their own models and data."
+                }, {
+                    "text": "The slow processing speed of modern GPUs.",
+                    "isCorrect": false,
+                    "rationale": "Gensyn leverages existing hardware; it doesn't create new hardware. It aggregates the power of many GPUs."
+                }]
+            }, {
+                "question": "How does the Gensyn network verify that AI training jobs have been completed correctly?",
+                "options": [{
+                    "text": "It requires all compute providers to be KYC-verified.",
+                    "isCorrect": false,
+                    "rationale": "Trust in the protocol is based on cryptographic proof, not on the real-world identity of the participants."
+                }, {
+                    "text": "It re-runs a small, random part of the training on validator nodes.",
+                    "isCorrect": false,
+                    "rationale": "This describes a different approach. Gensyn uses a more advanced cryptographic method that doesn't require re-computation."
+                }, {
+                    "text": "Through a cryptographic 'proof-of-learning' protocol.",
+                    "isCorrect": true,
+                    "rationale": "This is Gensyn's key innovation. It uses a system of probabilistic checks and proofs to verify work without the massive overhead of re-running the entire training job."
+                }, {
+                    "text": "By having a council of experts manually review the results.",
+                    "isCorrect": false,
+                    "rationale": "This would not be scalable or trustless. The verification process is algorithmic and automated by the protocol."
+                }]
+            }, {
+                "question": "In the Gensyn ecosystem, what is the role of a 'Solver'?",
+                "options": [{
+                    "text": "An AI model that solves specific user queries.",
+                    "isCorrect": false,
+                    "rationale": "A 'Solver' in the Gensyn context refers to a human or entity operating hardware, not an AI model itself."
+                }, {
+                    "text": "A developer who submits a model for training.",
+                    "isCorrect": false,
+                    "rationale": "The party that submits a job is typically called a 'Requester' or 'User'."
+                }, {
+                    "text": "A network participant providing computational power for training.",
+                    "isCorrect": true,
+                    "rationale": "Correct. 'Solvers' are the compute providers who run the training tasks on their hardware in exchange for protocol rewards."
+                }, {
+                    "text": "A staker who validates transactions but does not perform training.",
+                    "isCorrect": false,
+                    "rationale": "While staking is part of the network, the 'Solver' is specifically the role that performs the core computational work."
+                }]
+            }, {
+                "question": "What is the primary economic incentive for participants to provide their hardware to the Gensyn network?",
+                "options": [{
+                    "text": "They receive free access to the AI models they help train.",
+                    "isCorrect": false,
+                    "rationale": "The models and data belong to the requesters. The incentive for solvers is financial."
+                }, {
+                    "text": "They gain voting rights in the governance of the protocol.",
+                    "isCorrect": false,
+                    "rationale": "While the native token may confer governance rights, the direct incentive for providing expensive compute resources is earning rewards."
+                }, {
+                    "text": "They earn fees and block rewards in the protocol's native token.",
+                    "isCorrect": true,
+                    "rationale": "This is the core of the tokenomic model. Solvers are compensated for their computational work with payments from requesters and protocol emissions, all in the native token."
+                }, {
+                    "text": "They are given equity in the Gensyn company.",
+                    "isCorrect": false,
+                    "rationale": "Gensyn is a decentralized protocol, not a traditional company offering stock. Participants are rewarded by the protocol itself."
+                }]
+            }, {
+                "question": "How does Gensyn's approach differ fundamentally from that of traditional cloud providers like AWS or Google Cloud?",
+                "options": [{
+                    "text": "Gensyn is significantly faster but also more expensive.",
+                    "isCorrect": false,
+                    "rationale": "One of Gensyn's primary value propositions is to be more cost-effective than traditional cloud providers."
+                }, {
+                    "text": "Gensyn operates as a decentralized, permissionless marketplace.",
+                    "isCorrect": true,
+                    "rationale": "This is the key difference. Instead of a single company controlling the resources and pricing, Gensyn creates an open market where anyone can participate, fostering competition."
+                }, {
+                    "text": "Gensyn owns all the hardware used on its network.",
+                    "isCorrect": false,
+                    "rationale": "Unlike centralized providers, Gensyn owns no hardware. It simply coordinates a network of independent hardware providers."
+                }, {
+                    "text": "Gensyn requires users to sign long-term contracts for compute.",
+                    "isCorrect": false,
+                    "rationale": "A major advantage of a decentralized marketplace is flexibility, allowing users to procure compute on-demand without lock-in contracts."
+                }]
+            }]
+        };
+
+        const questions = quizData.questions;
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let answerSelected = false;
+
+        const questionNumberEl = document.getElementById('question-number');
+        const totalQuestionsEl = document.getElementById('total-questions');
+        const questionTextEl = document.getElementById('question-text');
+        const optionsContainerEl = document.getElementById('options-container');
+        const rationaleContainerEl = document.getElementById('rationale-container');
+        const rationaleTextEl = document.getElementById('rationale-text');
+        const nextBtn = document.getElementById('next-btn');
+        const restartBtn = document.getElementById('restart-btn');
+        const questionSection = document.getElementById('question-section');
+        const resultsSection = document.getElementById('results-section');
+        const scoreEl = document.getElementById('score');
+        const scoreTextEl = document.getElementById('score-text');
+        const navigationSection = document.getElementById('navigation-section');
+        const backgroundAnimationEl = document.getElementById('background-animation');
+
+        function startQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            questionSection.style.display = 'block';
+            resultsSection.classList.add('hidden');
+            navigationSection.style.display = 'flex';
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            answerSelected = false;
+            nextBtn.disabled = true;
+            rationaleContainerEl.classList.add('hidden');
+            
+            const currentQuestion = questions[currentQuestionIndex];
+            questionNumberEl.textContent = currentQuestionIndex + 1;
+            totalQuestionsEl.textContent = questions.length;
+            questionTextEl.textContent = currentQuestion.question;
+
+            optionsContainerEl.innerHTML = '';
+            currentQuestion.options.forEach((option) => {
+                const optionElement = document.createElement('button');
+                optionElement.innerHTML = `<p>${option.text}</p>`;
+                optionElement.classList.add('quiz-option', 'w-full', 'p-4', 'border', 'rounded-lg', 'text-left');
+                optionElement.addEventListener('click', () => selectAnswer(option, optionElement));
+                optionsContainerEl.appendChild(optionElement);
+            });
+        }
+
+        function selectAnswer(option, element) {
+            if (answerSelected) return;
+            answerSelected = true;
+            nextBtn.disabled = false;
+
+            const isCorrect = option.isCorrect;
+            if (isCorrect) {
+                score++;
+                element.classList.add('correct-answer');
+            } else {
+                element.classList.add('incorrect-answer');
+            }
+            
+            rationaleTextEl.textContent = `Rationale: ${option.rationale}`;
+            rationaleContainerEl.classList.remove('hidden');
+
+            Array.from(optionsContainerEl.children).forEach((child, index) => {
+                child.disabled = true;
+                if(questions[currentQuestionIndex].options[index].isCorrect) {
+                     if (!isCorrect) {
+                        child.classList.add('correct-answer');
+                    }
+                }
+            });
+        }
+
+        function showResults() {
+            questionSection.style.display = 'none';
+            resultsSection.classList.remove('hidden');
+            navigationSection.style.display = 'none';
+
+            scoreEl.textContent = `${score} / ${questions.length}`;
+            const percentage = (score / questions.length) * 100;
+            let message = '';
+            if (percentage === 100) {
+                message = "Perfect score! Your knowledge is fully verified.";
+            } else if (percentage >= 80) {
+                message = "Excellent! You have a strong grasp of the protocol.";
+            } else if (percentage >= 60) {
+                message = "Good result. The core concepts are clear.";
+            } else {
+                message = "A good start! This is complex technology.";
+            }
+            scoreTextEl.textContent = message;
+        }
+
+        nextBtn.addEventListener('click', () => {
+            if (currentQuestionIndex < questions.length - 1) {
+                currentQuestionIndex++;
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        });
+        
+        restartBtn.addEventListener('click', startQuiz);
+        
+        // Animated background setup
+        for (let i = 0; i < 20; i++) {
+            const line = document.createElement('div');
+            line.className = 'line';
+            line.style.left = `${Math.random() * 100}vw`;
+            line.style.animationDuration = `${5 + Math.random() * 5}s`;
+            line.style.animationDelay = `${Math.random() * 5}s`;
+            backgroundAnimationEl.appendChild(line);
+        }
+
+        startQuiz();
+    </script>
+</body>
+</html>
